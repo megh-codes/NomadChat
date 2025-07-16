@@ -1,4 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import { authAPI } from '@/lib/api';
+import { useToast } from '@/hooks/use-toast';
 
 export interface User {
   id: string;
@@ -6,6 +8,7 @@ export interface User {
   language: string;
   uniqueId: string;
   name?: string;
+  token?: string;
 }
 
 interface AuthContextType {
@@ -35,6 +38,7 @@ const generateUniqueId = () => {
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const { toast } = useToast();
 
   // Check for existing session on mount
   useEffect(() => {
@@ -47,22 +51,31 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const login = async (email: string, password: string) => {
     setIsLoading(true);
     try {
-      // Mock login - replace with actual API call
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      const response = await authAPI.login({ email, password });
       
-      // Mock user data
       const userData: User = {
-        id: '1',
-        email,
-        language: 'en',
-        uniqueId: generateUniqueId(),
-        name: email.split('@')[0]
+        id: response.user.id,
+        email: response.user.email,
+        language: response.user.language || 'en',
+        uniqueId: response.user.unique_id || generateUniqueId(),
+        name: response.user.name || email.split('@')[0],
+        token: response.token
       };
       
       setUser(userData);
       localStorage.setItem('user', JSON.stringify(userData));
-    } catch (error) {
-      throw new Error('Invalid credentials');
+      toast({
+        title: "Login successful",
+        description: "Welcome back!",
+      });
+    } catch (error: any) {
+      const errorMessage = error.response?.data?.message || 'Invalid credentials';
+      toast({
+        title: "Login failed",
+        description: errorMessage,
+        variant: "destructive",
+      });
+      throw new Error(errorMessage);
     } finally {
       setIsLoading(false);
     }
@@ -71,21 +84,31 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const register = async (email: string, password: string, name?: string) => {
     setIsLoading(true);
     try {
-      // Mock registration - replace with actual API call
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      const response = await authAPI.register({ email, password, name });
       
       const userData: User = {
-        id: Date.now().toString(),
-        email,
-        language: 'en',
-        uniqueId: generateUniqueId(),
-        name: name || email.split('@')[0]
+        id: response.user.id,
+        email: response.user.email,
+        language: response.user.language || 'en',
+        uniqueId: response.user.unique_id || generateUniqueId(),
+        name: response.user.name || name || email.split('@')[0],
+        token: response.token
       };
       
       setUser(userData);
       localStorage.setItem('user', JSON.stringify(userData));
-    } catch (error) {
-      throw new Error('Registration failed');
+      toast({
+        title: "Registration successful",
+        description: "Welcome to ChatGlobal!",
+      });
+    } catch (error: any) {
+      const errorMessage = error.response?.data?.message || 'Registration failed';
+      toast({
+        title: "Registration failed",
+        description: errorMessage,
+        variant: "destructive",
+      });
+      throw new Error(errorMessage);
     } finally {
       setIsLoading(false);
     }
