@@ -3,7 +3,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card } from '@/components/ui/card';
 import { useAuth } from '@/contexts/AuthContext';
-import { useNavigate } from 'react-router-dom';
+import { useChatContext } from '@/contexts/ChatContext';
+import { useNavigate, useParams } from 'react-router-dom';
+import { ChatRoom } from '@/components/chat/ChatRoom';
 import { 
   ArrowLeft, 
   MessageCircle, 
@@ -15,21 +17,20 @@ import {
 
 export const Chat: React.FC = () => {
   const [targetUserId, setTargetUserId] = useState('');
-  const [isConnecting, setIsConnecting] = useState(false);
   const { user } = useAuth();
+  const { connectToChat, isConnecting, chatRoom } = useChatContext();
   const navigate = useNavigate();
+  const { roomId } = useParams();
 
   const handleStartChat = async () => {
     if (!targetUserId.trim()) return;
-    
-    setIsConnecting(true);
-    // Simulate connection delay
-    await new Promise(resolve => setTimeout(resolve, 1500));
-    
-    // This is where you would implement the actual chat connection
-    alert(`Chat feature coming soon! You would connect with user: ${targetUserId}`);
-    setIsConnecting(false);
+    await connectToChat(targetUserId);
   };
+
+  // If we're in a chat room, show the chat interface
+  if (roomId || chatRoom) {
+    return <ChatRoom roomId={roomId} />;
+  }
 
   return (
     <div className="min-h-screen bg-gradient-accent">
