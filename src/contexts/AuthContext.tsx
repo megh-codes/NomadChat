@@ -99,7 +99,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       localStorage.setItem('user', JSON.stringify(userData));
       toast({
         title: "Registration successful",
-        description: "Welcome to ChatGlobal!",
+        description: "Welcome to NomadChat!",
       });
     } catch (error: any) {
       const errorMessage = error.response?.data?.message || 'Registration failed';

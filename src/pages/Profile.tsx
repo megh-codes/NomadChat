@@ -35,7 +35,7 @@ export const Profile: React.FC = () => {
               <div className="w-8 h-8 bg-gradient-primary rounded-lg flex items-center justify-center">
                 <MessageCircle className="w-4 h-4 text-primary-foreground" />
               </div>
-              <h1 className="text-xl font-bold text-foreground">ChatGlobal</h1>
+              <h1 className="text-xl font-bold text-foreground">NomadChat</h1>
             </div>
             
             <div className="flex items-center space-x-3">
@@ -110,7 +110,7 @@ export const Profile: React.FC = () => {
 
         {/* Info Section */}
         <div className="mt-12 bg-background/50 backdrop-blur-sm rounded-lg p-6 border border-border/50">
-          <h3 className="text-lg font-semibold text-foreground mb-4">How to Use ChatGlobal</h3>
+          <h3 className="text-lg font-semibold text-foreground mb-4">How to Use NomadChat</h3>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div className="text-center">
               <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-3">

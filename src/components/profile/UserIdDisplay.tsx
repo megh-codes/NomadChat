@@ -37,8 +37,8 @@ export const UserIdDisplay: React.FC = () => {
     if (navigator.share) {
       try {
         await navigator.share({
-          title: 'My ChatGlobal ID',
-          text: `Connect with me on ChatGlobal! My ID is: ${user.uniqueId}`,
+          title: 'My NomadChat ID',
+          text: `Connect with me on NomadChat! My ID is: ${user.uniqueId}`,
         });
       } catch (error) {
         // User cancelled share or share failed

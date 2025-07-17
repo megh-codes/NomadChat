@@ -21,7 +21,7 @@ export const Auth: React.FC = () => {
             <div className="w-12 h-12 bg-gradient-primary rounded-xl flex items-center justify-center shadow-glow">
               <MessageCircle className="w-6 h-6 text-primary-foreground" />
             </div>
-            <h1 className="text-3xl font-bold text-foreground">ChatGlobal</h1>
+            <h1 className="text-3xl font-bold text-foreground">NomadChat</h1>
           </div>
           
           <div className="space-y-6">
