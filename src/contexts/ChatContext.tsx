@@ -24,7 +24,8 @@ interface ChatContextType {
   isConnected: boolean;
   isConnecting: boolean;
   error: string | null;
-  connectToChat: (targetUserId: string) => Promise<void>;
+  createRoom: () => Promise<string>;
+  joinRoom: (roomId: string) => Promise<void>;
   sendMessage: (text: string) => void;
   disconnectFromChat: () => void;
 }
@@ -48,72 +49,104 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [ws, setWs] = useState<WebSocket | null>(null);
   const { user } = useAuth();
 
-  const connectToChat = async (targetUserId: string) => {
+  const createRoom = async (): Promise<string> => {
+    if (!user) throw new Error('User not authenticated');
+    
+    setIsConnecting(true);
+    setError(null);
+
+    try {
+      const response = await fetch('/api/chat/create-room/', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${localStorage.getItem('token')}`,
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to create room');
+      }
+
+      const roomData = await response.json();
+      setChatRoom(roomData);
+      await connectToWebSocket(roomData.id);
+      return roomData.id;
+
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to create room');
+      setIsConnecting(false);
+      throw err;
+    }
+  };
+
+  const joinRoom = async (roomId: string) => {
     if (!user) return;
     
     setIsConnecting(true);
     setError(null);
 
     try {
-      // First, create/join chat room via API
-      const response = await fetch('/api/chat/start/', {
+      const response = await fetch('/api/chat/join-room/', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${localStorage.getItem('token')}`,
         },
-        body: JSON.stringify({ target_user_id: targetUserId }),
+        body: JSON.stringify({ room_id: roomId }),
       });
 
       if (!response.ok) {
-        throw new Error('Failed to start chat');
+        throw new Error('Failed to join room');
       }
 
       const roomData = await response.json();
       setChatRoom(roomData);
-
-      // Connect to WebSocket
-      const wsUrl = `ws://localhost:8000/ws/chat/${roomData.id}/`;
-      const websocket = new WebSocket(wsUrl);
-
-      websocket.onopen = () => {
-        setIsConnected(true);
-        setIsConnecting(false);
-        setWs(websocket);
-      };
-
-      websocket.onmessage = (event) => {
-        const data = JSON.parse(event.data);
-        
-        if (data.type === 'chat_message') {
-          const newMessage: Message = {
-            id: data.message_id,
-            senderId: data.sender_id,
-            senderName: data.sender_name,
-            originalText: data.original_text,
-            translatedText: data.translated_text,
-            timestamp: new Date(data.timestamp),
-            isOwn: data.sender_id === user.uniqueId,
-          };
-          
-          setMessages(prev => [...prev, newMessage]);
-        }
-      };
-
-      websocket.onclose = () => {
-        setIsConnected(false);
-        setWs(null);
-      };
-
-      websocket.onerror = () => {
-        setError('Connection error');
-        setIsConnecting(false);
-      };
+      await connectToWebSocket(roomData.id);
 
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to connect');
+      setError(err instanceof Error ? err.message : 'Failed to join room');
       setIsConnecting(false);
     }
+  };
+
+  const connectToWebSocket = async (roomId: string) => {
+    const wsUrl = `ws://localhost:8000/ws/chat/${roomId}/`;
+    const websocket = new WebSocket(wsUrl);
+
+    websocket.onopen = () => {
+      setIsConnected(true);
+      setIsConnecting(false);
+      setWs(websocket);
+    };
+
+    websocket.onmessage = (event) => {
+      const data = JSON.parse(event.data);
+      
+      if (data.type === 'chat_message') {
+        const newMessage: Message = {
+          id: data.message_id,
+          senderId: data.sender_id,
+          senderName: data.sender_name,
+          originalText: data.original_text,
+          translatedText: data.translated_text,
+          timestamp: new Date(data.timestamp),
+          isOwn: data.sender_id === user.uniqueId,
+        };
+        
+        setMessages(prev => [...prev, newMessage]);
+      }
+    };
+
+    websocket.onclose = () => {
+      setIsConnected(false);
+      setWs(null);
+    };
+
+    websocket.onerror = () => {
+      setError('Connection error');
+      setIsConnecting(false);
+    };
   };
 
   const sendMessage = (text: string) => {
@@ -151,7 +184,8 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
         isConnected,
         isConnecting,
         error,
-        connectToChat,
+        createRoom,
+        joinRoom,
         sendMessage,
         disconnectFromChat,
       }}
