@@ -6,7 +6,6 @@ export interface User {
   id: string;
   email: string;
   language: string;
-  uniqueId: string;
   name?: string;
   token?: string;
 }
@@ -30,10 +29,6 @@ export const useAuth = () => {
   return context;
 };
 
-// Mock function to generate unique ID
-const generateUniqueId = () => {
-  return Math.random().toString(36).substr(2, 9).toUpperCase();
-};
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
@@ -57,7 +52,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         id: response.user.id,
         email: response.user.email,
         language: response.user.language || 'en',
-        uniqueId: response.user.unique_id || generateUniqueId(),
         name: response.user.name || email.split('@')[0],
         token: response.token
       };
@@ -90,7 +84,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         id: response.user.id,
         email: response.user.email,
         language: response.user.language || 'en',
-        uniqueId: response.user.unique_id || generateUniqueId(),
         name: response.user.name || name || email.split('@')[0],
         token: response.token
       };

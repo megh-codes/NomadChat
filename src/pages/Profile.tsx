@@ -1,7 +1,7 @@
 import React from 'react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/AuthContext';
-import { UserIdDisplay } from '@/components/profile/UserIdDisplay';
+
 import { LanguageSelector } from '@/components/profile/LanguageSelector';
 import { useNavigate } from 'react-router-dom';
 import { 
@@ -73,8 +73,7 @@ export const Profile: React.FC = () => {
         </div>
 
         {/* Profile Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
-          <UserIdDisplay />
+        <div className="grid grid-cols-1 lg:grid-cols-1 gap-8 mb-8 max-w-md mx-auto">
           <LanguageSelector />
         </div>
 
@@ -87,7 +86,7 @@ export const Profile: React.FC = () => {
             <MessageCircle className="w-8 h-8 text-primary mb-3 group-hover:scale-110 transition-transform" />
             <h3 className="font-semibold text-foreground mb-2">Start New Chat</h3>
             <p className="text-sm text-muted-foreground">
-              Enter someone's unique ID to begin a conversation
+              Create a room or join an existing one to start chatting
             </p>
           </button>
 
@@ -116,9 +115,9 @@ export const Profile: React.FC = () => {
               <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-3">
                 <span className="text-primary font-bold">1</span>
               </div>
-              <h4 className="font-medium text-foreground mb-2">Share Your ID</h4>
+              <h4 className="font-medium text-foreground mb-2">Create a Room</h4>
               <p className="text-sm text-muted-foreground">
-                Give your unique ID to someone you want to chat with
+                Create a new chat room and share the room ID
               </p>
             </div>
             
@@ -126,9 +125,9 @@ export const Profile: React.FC = () => {
               <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-3">
                 <span className="text-primary font-bold">2</span>
               </div>
-              <h4 className="font-medium text-foreground mb-2">Start Chatting</h4>
+              <h4 className="font-medium text-foreground mb-2">Join a Room</h4>
               <p className="text-sm text-muted-foreground">
-                Enter their ID and begin your conversation
+                Enter a room ID to join an existing conversation
               </p>
             </div>
             

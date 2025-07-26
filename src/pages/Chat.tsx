@@ -87,9 +87,6 @@ export const Chat: React.FC = () => {
               </h1>
             </div>
             
-            <div className="text-sm text-muted-foreground">
-              Your ID: <span className="font-mono text-primary">{user?.uniqueId}</span>
-            </div>
           </div>
         </div>
       </header>

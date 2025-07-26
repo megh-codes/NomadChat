@@ -52,7 +52,7 @@ export const ChatRoom: React.FC<ChatRoomProps> = ({ roomId }) => {
 
   const getOtherParticipant = () => {
     if (!chatRoom || !user) return null;
-    const otherUserId = chatRoom.participants.find(id => id !== user.uniqueId);
+    const otherUserId = chatRoom.participants.find(id => id !== user.id);
     return otherUserId ? {
       id: otherUserId,
       name: chatRoom.participantNames[otherUserId] || 'Unknown User',

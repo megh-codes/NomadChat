@@ -131,7 +131,7 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
           originalText: data.original_text,
           translatedText: data.translated_text,
           timestamp: new Date(data.timestamp),
-          isOwn: data.sender_id === user.uniqueId,
+          isOwn: data.sender_id === user.id,
         };
         
         setMessages(prev => [...prev, newMessage]);
