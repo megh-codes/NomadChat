@@ -51,16 +51,16 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const createRoom = async (): Promise<string> => {
     if (!user) throw new Error('User not authenticated');
-    
+
     setIsConnecting(true);
     setError(null);
 
     try {
-      const response = await fetch('/api/chat/create-room/', {
+      const response = await fetch('http://127.0.0.1:8000/api/chat/create-room/', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('token')}`,
+          'Authorization': `Bearer ${user?.token}`,
         },
       });
 
@@ -82,16 +82,16 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const joinRoom = async (roomId: string) => {
     if (!user) return;
-    
+
     setIsConnecting(true);
     setError(null);
 
     try {
-      const response = await fetch('/api/chat/join-room/', {
+      const response = await fetch('http://127.0.0.1:8000/api/chat/join-room/', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('token')}`,
+          'Authorization': `Bearer ${user?.token}`,
         },
         body: JSON.stringify({ room_id: roomId }),
       });
@@ -122,7 +122,7 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     websocket.onmessage = (event) => {
       const data = JSON.parse(event.data);
-      
+
       if (data.type === 'chat_message') {
         const newMessage: Message = {
           id: data.message_id,
@@ -133,7 +133,7 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
           timestamp: new Date(data.timestamp),
           isOwn: data.sender_id === user.id,
         };
-        
+
         setMessages(prev => [...prev, newMessage]);
       }
     };
