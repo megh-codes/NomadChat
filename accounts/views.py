@@ -5,21 +5,8 @@ from rest_framework import status
 from .serializers import RegisterSerializer, LoginSerializer, LanguageSerializer
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework.permissions import IsAuthenticated
-#from rest_framework_simplejwt.authentication import JWTAuthentication
 from accounts.models import User
 from .authentication import MongoJWTAuthentication
-
-
-
-
-# def get_tokens_for_user(user):
-#     refresh = RefreshToken.for_user(user)
-#     return {
-#         'refresh': str(refresh),
-#         'access': str(refresh.access_token),
-#         'user_id': str(user.id),
-#         'email': user.email,
-#     }
 
 
 def get_tokens_for_user(user):
@@ -29,7 +16,6 @@ def get_tokens_for_user(user):
             "id": str(user.id),
             "email": user.email,
             "name": user.name,
-            # "unique_id": user.unique_id,
             "language": user.language,
         },
         "token": str(refresh.access_token),

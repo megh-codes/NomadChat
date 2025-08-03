@@ -5,13 +5,6 @@ from rest_framework.exceptions import AuthenticationFailed
 from django.conf import settings
 from accounts.models import User
 
-
-#from rest_framework_simplejwt.authentication import JWTAuthentication
-
-
-
-
-
 class MongoJWTAuthentication(BaseAuthentication):
     def authenticate(self, request):
         auth_header = request.headers.get('Authorization')
@@ -37,19 +30,3 @@ class MongoJWTAuthentication(BaseAuthentication):
             raise AuthenticationFailed("User not found")
 
         return (user, None)
-
-
-
-
-
-
-# class StringIdJWTAuthentication(JWTAuthentication):
-#     def get_user(self, validated_token):
-#         user_id = validated_token[self.user_id_claim]
-
-#         # user_id is string in your case, so no int conversion needed
-#         user = self.user_model.objects(id=user_id).first()
-#         if user is None:
-#             raise AuthenticationFailed('User not found', code='user_not_found')
-
-#         return user
