@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Languages, Clock } from 'lucide-react';
+import { Languages } from 'lucide-react';
 
 interface MessageBubbleProps {
   senderId: string;
@@ -49,8 +49,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
           
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-2">
-              <span className="text-xs opacity-70 flex items-center">
-                <Clock className="w-3 h-3 mr-1" />
+              <span className="text-xs opacity-70">
                 {timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
               </span>
               
