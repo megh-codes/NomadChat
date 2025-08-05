@@ -135,6 +135,34 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
         };
 
         setMessages(prev => [...prev, newMessage]);
+      } else if (data.type === 'user_joined') {
+        setChatRoom(prev => {
+          if (!prev) return prev;
+          return {
+            ...prev,
+            participants: [...prev.participants, data.user_id],
+            participantNames: {
+              ...prev.participantNames,
+              [data.user_id]: data.user_name
+            },
+            participantLanguages: {
+              ...prev.participantLanguages,
+              [data.user_id]: data.user_language
+            }
+          };
+        });
+      } else if (data.type === 'user_left') {
+        setChatRoom(prev => {
+          if (!prev) return prev;
+          const { [data.user_id]: removedName, ...remainingNames } = prev.participantNames;
+          const { [data.user_id]: removedLang, ...remainingLanguages } = prev.participantLanguages;
+          return {
+            ...prev,
+            participants: prev.participants.filter(id => id !== data.user_id),
+            participantNames: remainingNames,
+            participantLanguages: remainingLanguages
+          };
+        });
       }
     };
 
