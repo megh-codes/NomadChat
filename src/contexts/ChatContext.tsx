@@ -111,7 +111,7 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const connectToWebSocket = async (roomId: string) => {
-    const wsUrl = `ws://localhost:8000/ws/chat/${roomId}/`;
+    const wsUrl = `ws://localhost:8000/ws/chat/${roomId}/?token=${user?.token}`;
     const websocket = new WebSocket(wsUrl);
 
     websocket.onopen = () => {
