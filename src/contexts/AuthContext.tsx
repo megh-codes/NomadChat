@@ -47,7 +47,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setIsLoading(true);
     try {
       const response = await authAPI.login({ email, password });
-      
+
       const userData: User = {
         id: response.user.id,
         email: response.user.email,
@@ -55,7 +55,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         name: response.user.name || email.split('@')[0],
         token: response.token
       };
-      
+
       setUser(userData);
       localStorage.setItem('user', JSON.stringify(userData));
       toast({
@@ -79,7 +79,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setIsLoading(true);
     try {
       const response = await authAPI.register({ email, password, name });
-      
+
       const userData: User = {
         id: response.user.id,
         email: response.user.email,
@@ -87,7 +87,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         name: response.user.name || name || email.split('@')[0],
         token: response.token
       };
-      
+
       setUser(userData);
       localStorage.setItem('user', JSON.stringify(userData));
       toast({
@@ -114,12 +114,19 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const updateLanguage = async (language: string) => {
     if (!user) return;
-    
+
     setIsLoading(true);
     try {
-      // Mock API call - replace with actual API call
-      await new Promise(resolve => setTimeout(resolve, 500));
-      
+
+      await fetch('http://127.0.0.1:8000/api/profile/language/', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${user.token}`,
+        },
+        body: JSON.stringify({ language }),
+      });
+
       const updatedUser = { ...user, language };
       setUser(updatedUser);
       localStorage.setItem('user', JSON.stringify(updatedUser));
