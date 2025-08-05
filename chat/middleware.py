@@ -70,15 +70,3 @@ class WebSocketJWTAuthenticationMiddleware(BaseMiddleware):
         # Proceed to the next layer in the middleware stack
         await super().__call__(scope, receive, send)
 
-# Add this middleware to your Channels routing
-from channels.routing import ProtocolTypeRouter, URLRouter
-from django.urls import path
-from chat import consumers
-
-application = ProtocolTypeRouter({
-    "websocket": WebSocketJWTAuthenticationMiddleware(
-        URLRouter([
-            path("ws/chat/<room_id>/", consumers.ChatConsumer.as_asgi()),
-        ])
-    ),
-})
