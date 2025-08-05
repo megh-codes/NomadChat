@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
 import { MessageBubble } from './MessageBubble';
 import { MessageInput } from './MessageInput';
 import { useChatContext } from '@/contexts/ChatContext';
@@ -13,8 +14,10 @@ import {
   Wifi,
   WifiOff,
   AlertCircle,
-  Languages
+  Copy,
+  Check
 } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
 
 interface ChatRoomProps {
   roomId?: string;
@@ -32,8 +35,10 @@ export const ChatRoom: React.FC<ChatRoomProps> = ({ roomId }) => {
   } = useChatContext();
   const { user } = useAuth();
   const navigate = useNavigate();
+  const { toast } = useToast();
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const [isAutoScrollEnabled, setIsAutoScrollEnabled] = useState(true);
+  const [roomIdCopied, setRoomIdCopied] = useState(false);
 
   const scrollToBottom = () => {
     if (isAutoScrollEnabled && messagesEndRef.current) {
@@ -45,22 +50,43 @@ export const ChatRoom: React.FC<ChatRoomProps> = ({ roomId }) => {
     scrollToBottom();
   }, [messages]);
 
-  const handleLeaveChat = () => {
+  const handleLeaveRoom = () => {
     disconnectFromChat();
     navigate('/chat');
   };
 
-  const getOtherParticipant = () => {
-    if (!chatRoom || !user) return null;
-    const otherUserId = chatRoom.participants.find(id => id !== user.id);
-    return otherUserId ? {
-      id: otherUserId,
-      name: chatRoom.participantNames[otherUserId] || 'Unknown User',
-      language: chatRoom.participantLanguages[otherUserId] || 'Unknown',
-    } : null;
+  const copyRoomId = async () => {
+    if (!chatRoom?.id) return;
+    
+    try {
+      await navigator.clipboard.writeText(chatRoom.id);
+      setRoomIdCopied(true);
+      toast({
+        title: "Room ID copied!",
+        description: "Share this ID with others to invite them to the room.",
+      });
+      setTimeout(() => setRoomIdCopied(false), 2000);
+    } catch (err) {
+      toast({
+        title: "Failed to copy",
+        description: "Please copy the room ID manually.",
+        variant: "destructive",
+      });
+    }
   };
 
-  const otherParticipant = getOtherParticipant();
+  const getParticipantsList = () => {
+    if (!chatRoom || !user) return [];
+    
+    return chatRoom.participants.map(participantId => ({
+      id: participantId,
+      name: chatRoom.participantNames[participantId] || 'Unknown User',
+      language: chatRoom.participantLanguages[participantId] || 'Unknown',
+      isCurrentUser: participantId === user.id
+    }));
+  };
+
+  const participants = getParticipantsList();
 
   if (error) {
     return (
@@ -83,8 +109,8 @@ export const ChatRoom: React.FC<ChatRoomProps> = ({ roomId }) => {
       <div className="min-h-screen bg-gradient-accent flex items-center justify-center">
         <Card className="p-8 max-w-md mx-4 text-center">
           <div className="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-          <h3 className="text-lg font-semibold text-foreground mb-2">Connecting to Chat</h3>
-          <p className="text-muted-foreground">Please wait while we establish the connection...</p>
+          <h3 className="text-lg font-semibold text-foreground mb-2">Connecting to Room</h3>
+          <p className="text-muted-foreground">Please wait while we join the chat room...</p>
         </Card>
       </div>
     );
@@ -100,7 +126,7 @@ export const ChatRoom: React.FC<ChatRoomProps> = ({ roomId }) => {
               <Button
                 variant="ghost"
                 size="icon"
-                onClick={handleLeaveChat}
+                onClick={handleLeaveRoom}
                 className="mr-2"
               >
                 <ArrowLeft className="w-4 h-4" />
@@ -112,33 +138,78 @@ export const ChatRoom: React.FC<ChatRoomProps> = ({ roomId }) => {
               
               <div>
                 <h1 className="text-lg font-semibold text-foreground">
-                  {otherParticipant ? `Chat with ${otherParticipant.name}` : 'Loading...'}
+                  Chat Room
                 </h1>
                 <div className="flex items-center space-x-4 text-sm text-muted-foreground">
                   <div className="flex items-center">
                     <Users className="w-3 h-3 mr-1" />
-                    {chatRoom?.participants.length || 0} participants
+                    {participants.length} participant{participants.length !== 1 ? 's' : ''}
                   </div>
-                  {otherParticipant && (
-                    <div className="flex items-center">
-                      <Languages className="w-3 h-3 mr-1" />
-                      {otherParticipant.language}
-                    </div>
+                  {chatRoom?.id && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={copyRoomId}
+                      className="h-auto p-1 text-xs"
+                    >
+                      Room: {chatRoom.id.slice(0, 8)}...
+                      {roomIdCopied ? (
+                        <Check className="w-3 h-3 ml-1" />
+                      ) : (
+                        <Copy className="w-3 h-3 ml-1" />
+                      )}
+                    </Button>
                   )}
                 </div>
               </div>
             </div>
             
-            <div className={`flex items-center space-x-2 text-sm ${
-              isConnected ? 'text-green-500' : 'text-yellow-500'
-            }`}>
-              {isConnected ? (
-                <Wifi className="w-4 h-4" />
-              ) : (
-                <WifiOff className="w-4 h-4" />
-              )}
-              <span>{isConnected ? 'Connected' : 'Connecting...'}</span>
+            <div className="flex items-center space-x-4">
+              {/* Participants list */}
+              <div className="hidden md:flex items-center space-x-2">
+                {participants.slice(0, 3).map((participant) => (
+                  <Badge 
+                    key={participant.id}
+                    variant={participant.isCurrentUser ? "default" : "secondary"}
+                    className="text-xs"
+                  >
+                    {participant.name} ({participant.language})
+                  </Badge>
+                ))}
+                {participants.length > 3 && (
+                  <Badge variant="outline" className="text-xs">
+                    +{participants.length - 3} more
+                  </Badge>
+                )}
+              </div>
+              
+              {/* Connection status */}
+              <div className={`flex items-center space-x-2 text-sm ${
+                isConnected ? 'text-green-500' : 'text-yellow-500'
+              }`}>
+                {isConnected ? (
+                  <Wifi className="w-4 h-4" />
+                ) : (
+                  <WifiOff className="w-4 h-4" />
+                )}
+                <span className="hidden sm:inline">
+                  {isConnected ? 'Connected' : 'Connecting...'}
+                </span>
+              </div>
             </div>
+          </div>
+
+          {/* Mobile participants list */}
+          <div className="md:hidden mt-3 flex flex-wrap gap-2">
+            {participants.map((participant) => (
+              <Badge 
+                key={participant.id}
+                variant={participant.isCurrentUser ? "default" : "secondary"}
+                className="text-xs"
+              >
+                {participant.name} ({participant.language})
+              </Badge>
+            ))}
           </div>
         </div>
       </header>
@@ -155,28 +226,40 @@ export const ChatRoom: React.FC<ChatRoomProps> = ({ roomId }) => {
                 <h3 className="text-lg font-semibold text-foreground mb-2">Start the conversation!</h3>
                 <p className="text-muted-foreground max-w-md mx-auto">
                   Send your first message below. All messages will be automatically translated 
-                  to {otherParticipant?.language || 'the other person\'s language'}.
+                  for each participant based on their language preference.
                 </p>
+                {chatRoom?.id && (
+                  <div className="mt-6 p-4 bg-background/20 rounded-lg border border-border/50">
+                    <p className="text-sm text-muted-foreground mb-2">Share this Room ID to invite others:</p>
+                    <div className="flex items-center justify-center space-x-2">
+                      <code className="px-3 py-1 bg-background/50 rounded text-sm font-mono">
+                        {chatRoom.id}
+                      </code>
+                      <Button size="sm" variant="outline" onClick={copyRoomId}>
+                        {roomIdCopied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                      </Button>
+                    </div>
+                  </div>
+                )}
               </div>
             ) : (
               <>
-                {messages.map((message) => (
-                  <MessageBubble
-                    key={message.id}
-                    senderId={message.senderId}
-                    senderName={message.senderName}
-                    originalText={message.originalText}
-                    translatedText={message.translatedText}
-                    timestamp={message.timestamp}
-                    isOwn={message.isOwn}
-                    userLanguage={user?.language || 'English'}
-                    senderLanguage={
-                      message.isOwn 
-                        ? user?.language || 'English'
-                        : otherParticipant?.language || 'Unknown'
-                    }
-                  />
-                ))}
+                {messages.map((message) => {
+                  const sender = participants.find(p => p.id === message.senderId);
+                  return (
+                    <MessageBubble
+                      key={message.id}
+                      senderId={message.senderId}
+                      senderName={message.senderName}
+                      originalText={message.originalText}
+                      translatedText={message.translatedText}
+                      timestamp={message.timestamp}
+                      isOwn={message.isOwn}
+                      userLanguage={user?.language || 'English'}
+                      senderLanguage={sender?.language || 'Unknown'}
+                    />
+                  );
+                })}
                 <div ref={messagesEndRef} />
               </>
             )}
