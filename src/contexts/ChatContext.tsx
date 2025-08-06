@@ -13,7 +13,7 @@ interface Message {
 
 interface ChatRoom {
   id: string;
-  participants: string[];
+  participants: Set<string>;
   participantNames: { [key: string]: string };
   participantLanguages: { [key: string]: string };
 }
@@ -69,7 +69,10 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
 
       const roomData = await response.json();
-      setChatRoom(roomData);
+      setChatRoom({
+        ...roomData,
+        participants: new Set(roomData.participants)
+      });
       await connectToWebSocket(roomData.id);
       return roomData.id;
 
@@ -101,7 +104,10 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
 
       const roomData = await response.json();
-      setChatRoom(roomData);
+      setChatRoom({
+        ...roomData,
+        participants: new Set(roomData.participants)
+      });
       await connectToWebSocket(roomData.id);
 
     } catch (err) {
@@ -138,9 +144,11 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
       } else if (data.type === 'user_joined') {
         setChatRoom(prev => {
           if (!prev) return prev;
+          const newParticipants = new Set(prev.participants);
+          newParticipants.add(data.user_id);
           return {
             ...prev,
-            participants: [...prev.participants, data.user_id],
+            participants: newParticipants,
             participantNames: {
               ...prev.participantNames,
               [data.user_id]: data.user_name
@@ -154,11 +162,13 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
       } else if (data.type === 'user_left') {
         setChatRoom(prev => {
           if (!prev) return prev;
+          const newParticipants = new Set(prev.participants);
+          newParticipants.delete(data.user_id);
           const { [data.user_id]: removedName, ...remainingNames } = prev.participantNames;
           const { [data.user_id]: removedLang, ...remainingLanguages } = prev.participantLanguages;
           return {
             ...prev,
-            participants: prev.participants.filter(id => id !== data.user_id),
+            participants: newParticipants,
             participantNames: remainingNames,
             participantLanguages: remainingLanguages
           };

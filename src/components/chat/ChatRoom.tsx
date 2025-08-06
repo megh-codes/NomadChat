@@ -78,7 +78,7 @@ export const ChatRoom: React.FC<ChatRoomProps> = ({ roomId }) => {
   const getParticipantsList = () => {
     if (!chatRoom || !user) return [];
     
-    return chatRoom.participants.map(participantId => ({
+    return Array.from(chatRoom.participants).map(participantId => ({
       id: participantId,
       name: chatRoom.participantNames[participantId] || 'Unknown User',
       language: chatRoom.participantLanguages[participantId] || 'Unknown',
