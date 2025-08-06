@@ -4,7 +4,7 @@ from channels.generic.websocket import AsyncWebsocketConsumer
 from chat.models import ChatRoom, Message
 from accounts.models import User
 from datetime import datetime
-# from chat.utils.translator import translate_text  # Replace with real function
+from chat.utils.translator import translate_text_multi
 
 class ChatConsumer(AsyncWebsocketConsumer):
     async def connect(self):
@@ -39,10 +39,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
                 target_langs.add(user.language)
 
         # Perform translations
-        translations = {}
-        for lang in target_langs:
-            # translations[lang] = translate_text(message_text, sender.language, lang)
-            translations[lang] = message_text if sender.language == lang else f"{message_text} ({lang})"  # Placeholder
+        translations = translate_text_multi(message_text, sender.language, target_langs)
 
         # Save full message with all translations
         msg = Message(
