@@ -50,7 +50,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-2">
               <span className="text-xs opacity-70">
-                {timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                {new Date(timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
               </span>
               
               {hasTranslation && (

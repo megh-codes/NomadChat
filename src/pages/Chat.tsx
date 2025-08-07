@@ -183,6 +183,11 @@ export const Chat: React.FC = () => {
                     placeholder="Enter room ID"
                     value={roomIdInput}
                     onChange={(e) => setRoomIdInput(e.target.value)}
+                    onKeyPress={(e) => {
+                      if (e.key === 'Enter' && roomIdInput.trim() && !isConnecting) {
+                        handleJoinRoom();
+                      }
+                    }}
                     className="text-center font-mono text-lg"
                   />
                 </div>

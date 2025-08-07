@@ -32,7 +32,7 @@ export const Auth: React.FC = () => {
             
             <p className="text-lg text-muted-foreground max-w-md mx-auto lg:mx-0">
               Connect with people around the world through real-time translated conversations. 
-              Share your unique ID and start meaningful conversations in any language.
+              Create or join chat rooms and start meaningful conversations in any language.
             </p>
           </div>
 
