@@ -1,0 +1,23 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.pyc
+*.pyd
+*.so
+
+# Django stuff:
+*.log
+*.pot
+*.mo
+db.sqlite3
+media/ # if you don't want to track user-uploaded media
+
+# Virtual environments
+venv/
+env/
+
+# IDE-specific files
+.vscode/
+.idea/
+
+# Secret Key (crucial for security)
+.env # if using environment variables for secrets
